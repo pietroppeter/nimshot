@@ -1,0 +1,10 @@
+bin/
+*.mp4
+*.png
+!docs/media/*.png
+*.jpg
+!docs/media/*.jpg
+*.so
+__pycache__/
+nimcache/
+node_modules/
