@@ -1,0 +1,2 @@
+# nimshot
+Bloodshot in Nim
