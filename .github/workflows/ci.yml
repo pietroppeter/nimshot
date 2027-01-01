@@ -1,29 +1,59 @@
-name: ci
+name: CI
+
+# Runs the tests, checks that Nim, Python and TypeScript draw the same film, builds every page and, on main, deploys docs/ to GitHub Pages. The HTML is not committed: it is
+# built here. Pages must use "GitHub Actions" as its source (Settings > Pages).
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  # once a week, so a link to another site that broke is caught even when nothing here changed
+  schedule:
+    - cron: "41 5 * * 1"
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NIM_VERSION: "2.4.4"   # the NIM of reference/PIN
+
 jobs:
-  test:
-    # Bloodshot is not built here (it needs clang-19, wgpu and minutes per film): CI checks the
-    # library, the scenes and that Nim, Python and TypeScript draw the same pixels in the preview.
+  nim:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: jiro4989/setup-nim-action@v2
+      - uses: ./.github/actions/nim
         with:
-          nim-version: "2.2.4"
+          nim-version: ${{ env.NIM_VERSION }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: The pin
+        run: |
+          pinned=$(grep '^NIM=' reference/PIN | cut -d= -f2)
+          [ "$pinned" = "$NIM_VERSION" ] || { echo "::error::reference/PIN says Nim $pinned, this workflow uses $NIM_VERSION"; exit 1; }
+      - name: Tests on Nim
+        run: nim r tests/all.nim
+
+  languages:
+    # Bloodshot is not built here (clang-19, wgpu, minutes per film): this checks that Nim, Python and
+    # TypeScript draw the same pixels in the quick preview, and uploads a preview of every example.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/nim
+        with:
+          nim-version: ${{ env.NIM_VERSION }}
           repo-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: oven-sh/setup-bun@v2
       - name: ffmpeg, Python, fonts
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-jetbrains-mono python3-dev
-      - name: type-check the TypeScript
+      - name: Type-check the TypeScript
         run: npx -y -p typescript@5 tsc -p examples
-      - name: tests
-        run: nimble test
-      - name: previews of the examples
+      - name: The same film in three languages
+        run: nim r tests/tlanguages.nim
+      - name: Previews of the examples
         run: |
-          nim c -d:release --hints:off -o:bin/nimshot src/nimshot/cli.nim
+          nim c -d:release -o:bin/nimshot src/nimshot/cli.nim
           mkdir -p out
           for f in examples/*.nim examples/*.py examples/*.ts; do
             bin/nimshot preview "$f" --out "out/$(basename "$f").mp4" --quiet
@@ -32,3 +62,75 @@ jobs:
         with:
           name: previews
           path: out/
+
+  pages:
+    runs-on: ubuntu-24.04
+    outputs:
+      newest: ${{ steps.newest.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the whole history: a page's revision is the commits that changed it
+      - name: No committed HTML
+        run: |
+          html=$(git ls-files '*.html')
+          [ -z "$html" ] || { echo "::error::generated pages committed: $html"; exit 1; }
+      - uses: ./.github/actions/nim
+        with:
+          nim-version: ${{ env.NIM_VERSION }}
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/cache@v4
+        with:
+          path: deps
+          key: deps-${{ hashFiles('deps.lock') }}
+      - run: sh tools/setup.sh
+      - name: Build the pages
+        run: nim r -d:nimibQuiet --stackTrace:off --lineTrace:off docs/all.nim
+      - name: Links
+        run: nim r -d:ssl tools/links.nim ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--external' || '' }}
+      - name: The files for agents
+        run: nim r --hints:off tools/agentfiles.nim
+      - name: The human decisions
+        run: nim r --hints:off tools/humandecisions.nim --check
+      - name: No HTML, styles or colours in the pages
+        run: nim r tools/drift.nim --fail --allow:docs/theme.nim --allow:docs/blocks.nim docs/
+      - name: Assemble site
+        run: |
+          mkdir _site
+          (cd docs && find . \( -name '*.html' -o -name 'llms.txt' \) | tar -c -T - | tar -x -C ../_site)
+          cp -r docs/assets _site/assets
+          if [ -d docs/devlog/data ]; then (cd docs && find devlog/data -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.svg' -o -name '*.gif' -o -name '*.webp' \) | tar -c -T - | tar -x -C ../_site); fi
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      # Runs on main do not wait for each other, so an older one could finish last: only the run of
+      # main's newest commit deploys (its site holds the older commit too). It is asked here and not
+      # in the job deploy: an older run that got that far cancelled the newer one's deploy, and then
+      # stopped, and neither was published (31 December 2026).
+      - name: Still the newest commit of main
+        id: newest
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          head=$(git ls-remote "https://github.com/${{ github.repository }}" refs/heads/main | cut -f1)
+          if [ "$head" = "${{ github.sha }}" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
+
+  deploy:
+    if: needs.pages.outputs.newest == 'true'
+    needs: pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    steps:
+      # an older run could finish last: only the run of main's newest commit deploys
+      - id: deployment
+        uses: actions/deploy-pages@v4

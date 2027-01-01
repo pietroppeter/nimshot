@@ -1,0 +1,131 @@
+{
+  "about": "The roadmap of nimshot: phases, their steps, who owns each. Shown by docs/roadmap.nim. A thread claims a step by writing its title in `owner` and `started` in `status`, in a small pull request merged first.",
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "One film, three languages",
+      "after": "0",
+      "proof": "The operetta, written in Nim, Python and TypeScript, gives the same pixels in the preview (in CI) and passes Bloodshot's checks and renders at the pin."
+    },
+    {
+      "id": "M2",
+      "title": "Shapes worth filming",
+      "after": "1",
+      "proof": "A film with paths, gradients and thousands of shapes from Python and TypeScript, verified and rendered by Bloodshot."
+    }
+  ],
+  "phases": [
+    {
+      "id": "0",
+      "title": "From a proof of concept to a repository",
+      "gives": "nimshot as a library, a command and a site, with the operetta as its proof.",
+      "goal": "Move the proof of concept into a repository of its own, set up the way narry is, and write down what comes next.",
+      "steps": [
+        {
+          "id": "framework",
+          "kind": "build",
+          "title": "The framework from the proof of concept",
+          "gives": "The library, the scenes, the quick preview, the nimshot command and the Python and TypeScript front ends.",
+          "what": "The proof of concept of claude-artifacts (nimshot/src) moved into src/, python/, typescript/ and blood/, with one command for every film and a CPU preview that needs no Bloodshot.",
+          "done_when": "The operetta gives the same pixels in the three languages, and Bloodshot verifies and renders it.",
+          "status": "done",
+          "owner": "Build the nimshot framework",
+          "pr": "1"
+        },
+        {
+          "id": "plan-0",
+          "kind": "plan",
+          "title": "The plan for nimshot",
+          "gives": "What nimshot is for, how a film reaches Bloodshot, and the phases that follow.",
+          "what": "How nimshot works today, what the Python and TypeScript versions could become, a tape format, and the phases.",
+          "done_when": "The post answers its own questions, and Pietro has read it.",
+          "status": "started",
+          "owner": "Build the nimshot framework",
+          "post": "the-plan-for-nimshot"
+        },
+        {
+          "id": "stage",
+          "kind": "tooling",
+          "title": "The stage from narry",
+          "gives": "The site, the roadmap, the decisions, the devlog and the working rules.",
+          "what": "The repository takes narry's stage (tools/stage.nim): the nimib site with its look and blocks, the roadmap, decision records, human decisions, the devlog, AGENTS.md and the checks, adapted to a film library.",
+          "done_when": "The site builds in CI and deploys to GitHub Pages.",
+          "status": "started",
+          "owner": "Build the nimshot framework",
+          "needs": [
+            "framework"
+          ]
+        },
+        {
+          "id": "look",
+          "kind": "tooling",
+          "title": "A look of its own",
+          "gives": "The name, the mark, the colours and the icon of the site.",
+          "what": "The site begins in narry's look. This step proposes a few others, on a film and stage theme, as data (`nbLookSpecimen`); Pietro chooses, and docs/theme.nim takes it.",
+          "done_when": "Pietro has chosen among looks seen on a phone.",
+          "status": "planned"
+        },
+        {
+          "id": "milestone-1",
+          "kind": "plan",
+          "title": "Milestone M1: one film, three languages",
+          "gives": "The proof, a look back, and the split into phases.",
+          "what": "The operetta in the three languages on the page, the same pixels, Bloodshot's verdict; the look back and the next phase's plan.",
+          "done_when": "The proof runs on the page and phase 1 has its plan step.",
+          "needs": [
+            "framework",
+            "plan-0",
+            "stage"
+          ],
+          "status": "planned"
+        }
+      ],
+      "order": [
+        {
+          "title": "From the proof of concept",
+          "why": "The framework first, then the plan and the setup that tell it, then the look and the milestone.",
+          "steps": [
+            "framework",
+            "plan-0",
+            "stage",
+            "look",
+            "milestone-1"
+          ],
+          "side": []
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "title": "Shapes worth filming",
+      "gives": "Paths, gradients, and films with thousands of shapes from every language.",
+      "goal": "What a film needs beyond rounded rectangles and one line of text.",
+      "outline": true,
+      "open": [
+        "Paths and gradients: how does Bloodshot draw them, and what does the preview do?",
+        "Batch calls: lists and NumPy arrays in Python, typed arrays in TypeScript.",
+        "Text anchors, so a film never needs the width of a label."
+      ],
+      "steps": []
+    },
+    {
+      "id": "2",
+      "title": "Films anywhere",
+      "gives": "A film played in a web page, and nimshot installed with pip or npm.",
+      "goal": "Writing a film without Nim installed, and watching it on a phone while writing it.",
+      "outline": true,
+      "open": [
+        "A browser preview: the core with nim js and a canvas.",
+        "A tape file instead of embedding Python and QuickJS in Bloodshot.",
+        "Wheels and npm packages with a prebuilt nimshot."
+      ],
+      "steps": []
+    }
+  ],
+  "along": {
+    "id": "A",
+    "title": "Along the way",
+    "goal": "Side quests: steps beside the phases, never in their way.",
+    "steps": []
+  }
+}

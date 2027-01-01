@@ -4,5 +4,5 @@
 ## `disc` and `text`, add sound with `chime`, `riser` and `tick`, and register it with
 ## `film(seconds, draw)`, or lay it out in scenes with a `Score` (see `nimshot/scenes`).
 ## Then: `nimshot preview film.nim` (seconds, no Bloodshot needed) or `nimshot render film.nim`.
-import nimshot/[core, scenes, abi]
-export core, scenes
+import nimshot/[core, scenes, abi, version]
+export core, scenes, version

@@ -1,0 +1,23 @@
+# The decisions Pietro took while the framework was set up (31 December 2026 and 1 January 2027), collected by the
+# thread "Build the nimshot framework" from the project's chat. A summary, not his words. Times are UTC.
+# `nim r tools/humandecisions.nim --check` reads this folder and checks every entry.
+- at: 2026-12-31 15:01
+  phase: 0
+  about: framework
+  context: "The proof of concept (films in Nim, Python and TypeScript) lived on a claude-artifacts page; he had created an empty nimshot repository."
+  decision: "Start an operetta-like framework in the repository: put the proof of concept in it, start thinking about the Python and TypeScript versions, write documentation, and go wild."
+  kind: start
+  weight: own
+  toward: factory
+  source: 1gwTeYEX5pAbV8HLC3Azwi
+- at: 2027-01-01 07:38
+  phase: 0
+  about: framework
+  context: "The first pull request read operetta-like as a film in acts and scenes, and asked what he meant."
+  decision: "Operetta-like is the setup of the repository, as in narry and his other repositories: the way of working of the claude-artifacts article, a framework he still has to pin down."
+  kind: rule
+  weight: own
+  toward: factory
+  corrects: "the reading of operetta as acts and scenes"
+  record: "0001"
+  source: Ss1auRzFHdr5rFi8eXKeZK
