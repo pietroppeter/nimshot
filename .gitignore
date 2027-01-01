@@ -1,10 +1,29 @@
+deps/
+build/
+nimcache*/
+# every page is generated (docs/all.nim) and built by CI
+*.html
+docs/llms.txt
+docs/assets/site.css
+_site/
+# compiled binaries
+docs/all
+tests/all
+tests/test_*
+!tests/test_*.nim
+tests/*.js
+tools/*
+!tools/*.nim
+!tools/*.sh
+!tools/*.py
+!tools/*/
+# nimshot: renders and builds
 bin/
 *.mp4
 *.png
-!docs/media/*.png
+!docs/**/*.png
 *.jpg
-!docs/media/*.jpg
+!docs/**/*.jpg
 *.so
 __pycache__/
-nimcache/
 node_modules/

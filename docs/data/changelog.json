@@ -1,0 +1,6 @@
+{
+ "about": "What git cannot say of a pull request, for the page Changelog (docs/changes.nim). `titles`: what the page shows in place of the title a pull request was merged with, when that one is missing or not clear (AGENTS.md says how to write one). `kinds`: where its files mislead (library, posts, edits, site, tools, plans, claims). `notPosts`: a pull request that touches the files of a post and is not about it.",
+ "notPosts": [],
+ "titles": {},
+ "kinds": {}
+}

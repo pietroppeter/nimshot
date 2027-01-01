@@ -1,0 +1,9 @@
+# What nimshot is built with and what plays its films. Every page shows it in its footer (docs/library.nim), and CI uses the same Nim.
+# Bloodshot moves daily: this is the commit the films were last rendered and verified with (docs/bloodshot.md).
+NIM=2.4.4
+BLOODSHOT=6429ad0bf40e5f36ea7e511bc113db1738f3a103
+BLOODSHOT_DATE=31 December 2026
+BLOOD=0.0.23
+QUICKJS=3c9afc9943323ee9c7dbd123c0cd991448f4b6c2
+QUICKJS_VERSION=v0.10.1
+NIMPY=b95e7cad8a40a2a3a6d2bb71b53669be684b63b1

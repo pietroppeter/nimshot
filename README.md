@@ -26,7 +26,7 @@ chime(enter.at(0.2), 523.25)
 film(score, draw)
 ```
 
-![The operetta example, rendered in Bloodshot from TypeScript](docs/media/operetta.jpg)
+![The operetta example, rendered in Bloodshot from TypeScript](docs/devlog/data/the_plan_for_nimshot/operetta.jpg)
 
 The same film in [Python](examples/starter.py) and [TypeScript](examples/starter.ts) reads the same and gives the
 same pixels.
@@ -60,14 +60,31 @@ around your film and run Bloodshot itself.
 | `python/` | `nimshot` for Python: `nimshotpy.nim` (nimpy module), the package, `bridge.nim` |
 | `typescript/` | `nimshot` for TypeScript: `nimshot.ts` (typed API), `bridge.nim` (QuickJS-ng) |
 | `examples/` | `operetta` (three acts, in all three languages), the narry films, starters |
-| `docs/` | [design](docs/design.md), [scenes](docs/scenes.md), [Bloodshot setup](docs/bloodshot.md) |
+| `docs/` | the site (nimib notebooks: devlog, roadmap, decisions), [scenes](docs/scenes.md), [Bloodshot setup](docs/bloodshot.md) |
+
+## Working on it
+
+```sh
+sh tools/setup.sh          # Nim and the pages' dependencies (deps/, pinned in deps.lock)
+nim r tests/all.nim        # the fast tests
+nim r tests/tlanguages.nim # the same film in Nim, Python and TypeScript gives the same pixels
+nim r docs/all.nim         # the site: devlog, roadmap, decisions (https://pietroppeter.github.io/nimshot/)
+```
+
+The repository is set up the way [narry](https://github.com/pietroppeter/narry) is, from its stage: steps with a devlog post
+each, a roadmap, decision records. The working rules are in [AGENTS.md](AGENTS.md).
 
 ## Status
 
 A proof of concept turned into the start of a framework (December 2026). Works: Nim, Python and TypeScript
 films, previews, Bloodshot renders and checks on Linux (cloud, CPU). Shapes are rounded rectangles, discs and
 one-line text; sound is chimes, risers and ticks. Next: paths and gradients, packaging for pip and npm, a
-browser preview. See [docs/design.md](docs/design.md).
+browser preview. See the post [The plan for nimshot](https://pietroppeter.github.io/nimshot/devlog/the-plan-for-nimshot/).
 
 The proof of concept and its write-up: the nimshot page in
 [claude-artifacts](https://github.com/pietroppeter/claude-artifacts/tree/main/nimshot).
+
+## How it is made
+
+nimshot is written by Pietro Peterlongo with Claude, an AI model by Anthropic: Claude writes the code and the pages,
+Pietro decides and reviews. The library is MIT.

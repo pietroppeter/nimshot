@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.1.0"
+version       = "0.0.1"
 author        = "Pietro Peterlongo"
 description   = "Films for Bloodshot, written in Nim, Python and TypeScript"
 license       = "MIT"
@@ -12,6 +12,8 @@ namedBin      = {"nimshot/cli": "nimshot"}.toTable()
 
 requires "nim >= 2.2.0"
 
-task test, "run the tests (scenes, and the same film in three languages)":
-  exec "nim r --hints:off tests/tscenes.nim"
+# The pages (docs/) need nimib, tabelline and more: `sh tools/setup.sh` puts them in deps/ (deps.lock).
+
+task test, "run the tests (tests/all.nim), and the same film in three languages":
+  exec "nim r --hints:off tests/all.nim"
   exec "nim r --hints:off tests/tlanguages.nim"
