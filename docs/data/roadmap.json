@@ -50,11 +50,12 @@
           "gives": "The site, the roadmap, the decisions, the devlog and the working rules.",
           "what": "The repository takes narry's stage (tools/stage.nim): the nimib site with its look and blocks, the roadmap, decision records, human decisions, the devlog, AGENTS.md and the checks, adapted to a film library.",
           "done_when": "The site builds in CI and deploys to GitHub Pages.",
-          "status": "started",
+          "status": "done",
           "owner": "Build the nimshot framework",
           "needs": [
             "framework"
-          ]
+          ],
+          "pr": "2"
         },
         {
           "id": "look",
